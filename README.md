@@ -1,0 +1,3 @@
+# BERLIN_MD — Vercel Pair Site
+
+This is only the public pairing **website** for BERLIN_MD: a static page (`index.html`, same look and texts as the bot's own pair page) plus four tiny dependency-free Vercel serverless functions under `api/` that proxy to the bot. The bot itself stays on Railway (https://worker-production-f8800379.up.railway.app) — all pairing, sessions and WhatsApp work happen there; the proxy exists because the Railway pair-server sends no CORS headers, so the page calls same-origin `/api/pair`, `/api/status`, `/api/unpair` and `/api/img.jpg` and the functions forward them. To deploy: import this folder as a new Vercel project — no build step, no environment variables, nothing else to configure.

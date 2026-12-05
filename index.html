@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BERLIN_MD · Pair Your Number</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0b0f; color: #f2f2f2; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .card { width: 100%; max-width: 430px; background: #141419; border: 1px solid #26262e; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .hero { width: 100%; height: 190px; object-fit: cover; display: block; background: #1c1c22; }
+  .body { padding: 22px; }
+  h1 { font-size: 26px; letter-spacing: 2px; text-align: center; }
+  h1 span { color: #e50914; }
+  .sub { text-align: center; color: #a7a7b3; font-size: 13.5px; margin: 8px 0 20px; }
+  label { font-size: 12px; color: #a7a7b3; letter-spacing: 1px; }
+  input { width: 100%; margin: 6px 0 14px; padding: 14px; font-size: 17px; border-radius: 12px; border: 1px solid #2c2c35; background: #0e0e12; color: #fff; outline: none; }
+  input:focus { border-color: #e50914; }
+  button { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; letter-spacing: 1px; border: 0; border-radius: 12px; background: #e50914; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: #6d6d78; font-size: 11px; letter-spacing: 2px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #26262e; }
+  button.ghost { background: transparent; border: 1px solid #e50914; color: #ff4d57; font-size: 14px; padding: 12px; }
+  .hint { text-align: center; color: #a7a7b3; font-size: 12.5px; margin-top: 10px; line-height: 1.55; }
+  .result { margin-top: 18px; display: none; }
+  .code { font-size: 30px; font-weight: 800; letter-spacing: 4px; text-align: center; background: #0e0e12; border: 1px dashed #e50914; border-radius: 12px; padding: 14px 6px; }
+  .steps { margin-top: 14px; font-size: 13.5px; color: #c9c9d2; line-height: 1.65; }
+  .err { color: #ff6b6b; text-align: center; font-size: 14px; }
+  .ok { color: #51cf66; text-align: center; font-size: 14.5px; font-weight: 600; }
+  .foot { text-align: center; color: #6d6d78; font-size: 11.5px; margin-top: 18px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="hero" src="/api/img.jpg" alt="BERLIN_MD" onerror="this.style.display='none'">
+    <div class="body">
+      <h1>BERLIN<span>_MD</span></h1>
+      <p class="sub">Pair your WhatsApp number and use BERLIN_MD — free, for everyone.</p>
+      <label for="num">WHATSAPP NUMBER (WITH COUNTRY CODE)</label>
+      <input id="num" inputmode="numeric" placeholder="923001234567" autocomplete="off">
+      <button id="go">GET PAIRING CODE</button>
+      <div class="result" id="result"></div>
+      <div class="divider">ALREADY PAIRED?</div>
+      <button id="unpair" class="ghost">UNPAIR MY NUMBER</button>
+      <p class="hint">Paired before and stuck on "already linked"? Unpair deletes your old session — then you can pair again fresh.</p>
+      <p class="foot">⚡ POWERED BY BERLIN_MD ⚡</p>
+    </div>
+  </div>
+<script>
+  const go = document.getElementById('go');
+  const box = document.getElementById('result');
+  const numEl = document.getElementById('num');
+  function show(html) { box.style.display = 'block'; box.innerHTML = html; }
+  async function pollStatus(number) {
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      try {
+        const s = await (await fetch('/api/status?number=' + encodeURIComponent(number))).json();
+        if (s.linked) { show('<p class="ok">✅ Linked! Now send .menu on your WhatsApp.</p>'); return; }
+      } catch {}
+    }
+  }
+  go.addEventListener('click', async () => {
+    const number = numEl.value.replace(/\D/g, '');
+    if (number.length < 10 || number.length > 15) { show('<p class="err">Please enter a valid number with country code.</p>'); return; }
+    go.disabled = true; go.textContent = 'GENERATING CODE…';
+    show('<p class="sub">Contacting WhatsApp — this can take up to a minute…</p>');
+    try {
+      const r = await (await fetch('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number }) })).json();
+      if (r.ok && r.code) {
+        show('<div class="code">' + r.code + '</div><div class="steps">On your WhatsApp:<br>1. Open <b>Settings → Linked Devices</b><br>2. Tap <b>Link a Device</b><br>3. Tap <b>Link with phone number instead</b><br>4. Enter the code above — do it now, it expires soon.<br>Waiting for you to link…</div>');
+        pollStatus(number);
+      } else if (r.error === 'ALREADY_LINKED') {
+        show('<p class="ok">✅ This number is already linked. Send .menu on WhatsApp.<br>Want to pair again? Tap UNPAIR MY NUMBER below first.</p>');
+      } else if (r.error === 'ALREADY_ACTIVE') {
+        show('<p class="err">This number already has a pairing session (or it is the main BERLIN_MD number). Tap UNPAIR MY NUMBER below first, then try again.</p>');
+      } else if (r.error === 'COOLDOWN') {
+        show('<p class="err">A code was just requested for this number. Wait a few minutes and try again.</p>');
+      } else if (r.error === 'FULL') {
+        show('<p class="err">BERLIN_MD is at full capacity right now. Please try again later.</p>');
+      } else {
+        show('<p class="err">Could not get a code right now. Please try again in a few minutes.</p>');
+      }
+    } catch {
+      show('<p class="err">Network problem — please try again.</p>');
+    }
+    go.disabled = false; go.textContent = 'GET PAIRING CODE';
+  });
+
+  const unpairBtn = document.getElementById('unpair');
+  unpairBtn.addEventListener('click', async () => {
+    const number = numEl.value.replace(/\D/g, '');
+    if (number.length < 10 || number.length > 15) { show('<p class="err">Please enter the paired number with country code first.</p>'); return; }
+    unpairBtn.disabled = true; unpairBtn.textContent = 'UNPAIRING…';
+    try {
+      const r = await (await fetch('/api/unpair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number }) })).json();
+      if (r.ok) {
+        show('<p class="ok">✅ +' + number + ' unpaired — the old session was deleted.<br>You can now pair again with GET PAIRING CODE.</p>');
+      } else if (r.error === 'NOT_PAIRED') {
+        show('<p class="err">This number is not paired with BERLIN_MD, so there is nothing to unpair.</p>');
+      } else if (r.error === 'RATE_LIMITED') {
+        show('<p class="err">Too many attempts — wait a few minutes and try again.</p>');
+      } else {
+        show('<p class="err">Could not unpair right now. Please try again in a few minutes.</p>');
+      }
+    } catch {
+      show('<p class="err">Network problem — please try again.</p>');
+    }
+    unpairBtn.disabled = false; unpairBtn.textContent = 'UNPAIR MY NUMBER';
+  });
+</script>
+</body>
+</html>
