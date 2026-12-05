@@ -4,49 +4,291 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BERLIN_MD · Pair Your Number</title>
+<meta name="description" content="BERLIN_MD — the public WhatsApp bot. Pair your number, get your code, and unlock 1000+ commands. Free for everyone.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0b0f; color: #f2f2f2; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-  .card { width: 100%; max-width: 430px; background: #141419; border: 1px solid #26262e; border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
-  .hero { width: 100%; height: 190px; object-fit: cover; display: block; background: #1c1c22; }
-  .body { padding: 22px; }
-  h1 { font-size: 26px; letter-spacing: 2px; text-align: center; }
-  h1 span { color: #e50914; }
-  .sub { text-align: center; color: #a7a7b3; font-size: 13.5px; margin: 8px 0 20px; }
-  label { font-size: 12px; color: #a7a7b3; letter-spacing: 1px; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0b0b0f; color: #f2f2f2; min-height: 100vh; }
+  body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 420px; background: radial-gradient(600px 300px at 50% -80px, rgba(229,9,20,.28), transparent 70%); pointer-events: none; }
+  a { color: #ff4d57; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 70px; position: relative; }
+
+  /* ── top bar ─────────────────────────── */
+  .topbar { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(10px); background: rgba(11,11,15,.82); border-bottom: 1px solid #26262e; }
+  .topbar-in { max-width: 1080px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
+  .brand span { color: #e50914; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .5px; border: 1px solid #2c2c35; background: #121218; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #6d6d78; flex: none; }
+  .dot.on { background: #51cf66; box-shadow: 0 0 10px rgba(81,207,102,.8); }
+  .dot.off { background: #e50914; box-shadow: 0 0 10px rgba(229,9,20,.8); }
+  .pill .ms { color: #a7a7b3; font-weight: 500; }
+
+  /* ── section scaffolding ─────────────── */
+  section { margin-top: 44px; }
+  .eyebrow { color: #e50914; font-size: 11.5px; font-weight: 700; letter-spacing: 4px; margin-bottom: 6px; }
+  h2.sec { font-size: 25px; letter-spacing: 1.5px; margin-bottom: 6px; }
+  .sec-sub { color: #a7a7b3; font-size: 14px; line-height: 1.6; max-width: 640px; }
+
+  /* ── lead: pair + status combined ────── */
+  .lead { display: grid; grid-template-columns: 1.02fr .98fr; gap: 18px; margin-top: 26px; align-items: start; }
+  @media (max-width: 880px) { .lead { grid-template-columns: 1fr; } }
+  .paircard { background: #141419; border: 1px solid #26262e; border-top: 4px solid #e50914; border-radius: 16px; padding: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  .paircard h2 { font-size: 22px; letter-spacing: 1.5px; }
+  .paircard .sub { color: #a7a7b3; font-size: 13.5px; margin: 8px 0 18px; line-height: 1.55; }
+  label { font-size: 12px; color: #a7a7b3; letter-spacing: 1px; display: block; }
   input { width: 100%; margin: 6px 0 14px; padding: 14px; font-size: 17px; border-radius: 12px; border: 1px solid #2c2c35; background: #0e0e12; color: #fff; outline: none; }
   input:focus { border-color: #e50914; }
-  button { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; letter-spacing: 1px; border: 0; border-radius: 12px; background: #e50914; color: #fff; cursor: pointer; }
-  button:disabled { opacity: .55; cursor: wait; }
+  button.cta { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; letter-spacing: 1px; border: 0; border-radius: 12px; background: #e50914; color: #fff; cursor: pointer; }
+  button.cta:disabled { opacity: .55; cursor: wait; }
+  .wait-note { text-align: center; color: #6d6d78; font-size: 12px; margin-top: 9px; }
   .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; color: #6d6d78; font-size: 11px; letter-spacing: 2px; }
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #26262e; }
-  button.ghost { background: transparent; border: 1px solid #e50914; color: #ff4d57; font-size: 14px; padding: 12px; }
+  button.ghost { width: 100%; padding: 12px; font-size: 14px; font-weight: 700; letter-spacing: 1px; border-radius: 12px; background: transparent; border: 1px solid #e50914; color: #ff4d57; cursor: pointer; }
+  button.ghost:disabled { opacity: .55; cursor: wait; }
   .hint { text-align: center; color: #a7a7b3; font-size: 12.5px; margin-top: 10px; line-height: 1.55; }
   .result { margin-top: 18px; display: none; }
-  .code { font-size: 30px; font-weight: 800; letter-spacing: 4px; text-align: center; background: #0e0e12; border: 1px dashed #e50914; border-radius: 12px; padding: 14px 6px; }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 30px; font-weight: 800; letter-spacing: 4px; text-align: center; background: #0e0e12; border: 1px dashed #e50914; border-radius: 12px; padding: 14px 6px; }
   .steps { margin-top: 14px; font-size: 13.5px; color: #c9c9d2; line-height: 1.65; }
   .err { color: #ff6b6b; text-align: center; font-size: 14px; }
   .ok { color: #51cf66; text-align: center; font-size: 14.5px; font-weight: 600; }
-  .foot { text-align: center; color: #6d6d78; font-size: 11.5px; margin-top: 18px; letter-spacing: 1px; }
+  .sub2 { text-align: center; color: #a7a7b3; font-size: 13.5px; }
+
+  .sidecol { display: flex; flex-direction: column; gap: 18px; }
+  .imgcard { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #26262e; background: #1c1c22; min-height: 210px; }
+  .imgcard img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; inset: 0; }
+  .imgcard .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(5,5,8,.88)); }
+  .imgcard .cap { position: absolute; left: 18px; right: 18px; bottom: 14px; }
+  .imgcard .cap .name { font-size: 30px; font-weight: 800; letter-spacing: 3px; }
+  .imgcard .cap .name span { color: #e50914; }
+  .imgcard .cap .tag { color: #d7d7de; font-size: 13.5px; margin-top: 3px; }
+  .statuscard { background: #141419; border: 1px solid #26262e; border-radius: 16px; padding: 18px 20px; }
+  .statuscard h3 { font-size: 12px; letter-spacing: 3px; color: #a7a7b3; margin-bottom: 12px; }
+  .srow { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #1e1e25; font-size: 14px; }
+  .srow:first-of-type { border-top: 0; }
+  .srow .k { color: #a7a7b3; }
+  .srow .v { font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+  .statuscard .note { color: #6d6d78; font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat { background: #121218; border: 1px solid #26262e; border-radius: 14px; padding: 14px 8px; text-align: center; }
+  .stat .n { font-size: 21px; font-weight: 800; color: #fff; }
+  .stat .n em { color: #e50914; font-style: normal; }
+  .stat .t { font-size: 10.5px; letter-spacing: 1.5px; color: #a7a7b3; margin-top: 3px; }
+
+  /* ── spotlight ───────────────────────── */
+  .spots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 760px) { .spots { grid-template-columns: 1fr; } }
+  .spot { border-radius: 16px; padding: 22px; background: linear-gradient(135deg, #181017, #121218 55%); border: 1px solid #33202a; position: relative; overflow: hidden; }
+  .spot::after { content: ''; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(229,9,20,.35), transparent 70%); }
+  .spot .tag2 { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 2.5px; color: #fff; background: #e50914; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px; }
+  .spot h3 { font-size: 20px; margin-bottom: 8px; }
+  .spot p { color: #c9c9d2; font-size: 14px; line-height: 1.65; }
+  .cmdline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #0e0e12; border: 1px solid #2c2c35; border-left: 3px solid #e50914; border-radius: 8px; padding: 9px 12px; font-size: 13.5px; color: #ffb3b8; margin-top: 10px; position: relative; z-index: 1; }
+
+  /* ── arsenal rail ────────────────────── */
+  .rail { display: flex; gap: 14px; overflow-x: auto; padding: 18px 2px 14px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .rail::-webkit-scrollbar { height: 6px; }
+  .rail::-webkit-scrollbar-thumb { background: #2c2c35; border-radius: 3px; }
+  .fcard { scroll-snap-align: start; flex: 0 0 248px; background: #141419; border: 1px solid #26262e; border-radius: 16px; padding: 20px; }
+  .fcard .ic { font-size: 30px; margin-bottom: 10px; }
+  .fcard h3 { font-size: 16.5px; margin-bottom: 7px; }
+  .fcard p { color: #a7a7b3; font-size: 13.5px; line-height: 1.6; }
+  .fcard .ex { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #ff4d57; font-size: 12.5px; margin-top: 10px; display: block; }
+
+  /* ── how it works ────────────────────── */
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  @media (max-width: 760px) { .steps3 { grid-template-columns: 1fr; } }
+  .step3 { background: #121218; border: 1px solid #26262e; border-radius: 16px; padding: 20px; }
+  .step3 .num { width: 38px; height: 38px; border-radius: 50%; background: #e50914; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 17px; margin-bottom: 12px; }
+  .step3 h3 { font-size: 16px; margin-bottom: 6px; }
+  .step3 p { color: #a7a7b3; font-size: 13.5px; line-height: 1.6; }
+
+  /* ── command vault ───────────────────── */
+  details.cat { background: #121218; border: 1px solid #26262e; border-radius: 14px; margin-top: 12px; overflow: hidden; }
+  details.cat summary { cursor: pointer; padding: 15px 18px; font-weight: 700; font-size: 15.5px; letter-spacing: .5px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  details.cat summary::-webkit-details-marker { display: none; }
+  details.cat summary .cnt { color: #a7a7b3; font-size: 12px; font-weight: 600; letter-spacing: 1px; }
+  details.cat summary .arr { color: #e50914; transition: transform .2s; }
+  details.cat[open ] summary .arr { transform: rotate(90deg); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 18px 16px; }
+  .chip { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: #0e0e12; border: 1px solid #2c2c35; color: #f2f2f2; border-radius: 999px; padding: 7px 12px; cursor: pointer; transition: border-color .15s, color .15s; }
+  .chip:active { border-color: #e50914; color: #ff4d57; }
+  .more { padding: 0 18px 16px; color: #6d6d78; font-size: 12.5px; margin-top: -6px; }
+
+  /* ── faq ─────────────────────────────── */
+  details.faq { background: #121218; border: 1px solid #26262e; border-radius: 14px; margin-top: 10px; }
+  details.faq summary { cursor: pointer; padding: 15px 18px; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary .arr { color: #e50914; transition: transform .2s; }
+  details.faq[open ] summary .arr { transform: rotate(90deg); }
+  details.faq .a { padding: 0 18px 16px; color: #a7a7b3; font-size: 14px; line-height: 1.65; }
+
+  /* ── owner + footer ──────────────────── */
+  .owner { text-align: center; background: #141419; border: 1px solid #26262e; border-radius: 16px; padding: 26px 20px; margin-top: 18px; }
+  .owner .who { font-size: 12px; letter-spacing: 3px; color: #a7a7b3; }
+  .owner .nm { font-size: 24px; font-weight: 800; letter-spacing: 2px; margin: 8px 0 4px; }
+  .owner .nm span { color: #e50914; }
+  .owner .no { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; color: #ffb3b8; }
+  .owner a.chat { display: inline-block; margin-top: 14px; background: #e50914; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: 1px; padding: 11px 22px; border-radius: 999px; }
+  footer { text-align: center; color: #6d6d78; font-size: 12px; margin-top: 34px; line-height: 1.7; letter-spacing: 1px; }
+
+  /* ── music toggle + toast ────────────── */
+  #musicBtn { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: 54px; height: 54px; border-radius: 50%; border: 1px solid #e50914; background: #16161d; color: #ff4d57; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(0,0,0,.55); }
+  #musicBtn svg { width: 26px; height: 26px; fill: currentColor; }
+  #musicBtn .bars { display: none; align-items: flex-end; gap: 2.5px; height: 18px; }
+  #musicBtn .bars i { width: 3.5px; background: #fff; border-radius: 2px; animation: eq 0.9s ease-in-out infinite; }
+  #musicBtn .bars i:nth-child(1) { height: 60%; } #musicBtn .bars i:nth-child(2) { height: 100%; animation-delay: .25s; } #musicBtn .bars i:nth-child(3) { height: 45%; animation-delay: .5s; }
+  @keyframes eq { 0%,100% { transform: scaleY(.5); } 50% { transform: scaleY(1); } }
+  #musicBtn.on { background: #e50914; color: #fff; }
+  #musicBtn.on .bars { display: flex; }
+  #musicBtn.on .note { display: none; }
+  #musicBtn .lbl { position: absolute; right: 64px; background: #16161d; border: 1px solid #2c2c35; color: #a7a7b3; font-size: 11px; letter-spacing: 1px; padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #1c1c22; border: 1px solid #e50914; color: #fff; font-size: 13.5px; font-weight: 600; padding: 10px 18px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 70; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-  <div class="card">
-    <img class="hero" src="/api/img.jpg" alt="BERLIN_MD" onerror="this.style.display='none'">
-    <div class="body">
-      <h1>BERLIN<span>_MD</span></h1>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">BERLIN<span>_MD</span></div>
+    <div class="pill"><span class="dot" id="dotTop"></span><span id="pillText">Checking…</span><span class="ms" id="pillMs"></span></div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ═══ THE PLAN · pair + live status ═══ -->
+  <div class="lead">
+    <div class="paircard" id="pair">
+      <p class="eyebrow">THE PLAN</p>
+      <h2>Pair Your Number</h2>
       <p class="sub">Pair your WhatsApp number and use BERLIN_MD — free, for everyone.</p>
       <label for="num">WHATSAPP NUMBER (WITH COUNTRY CODE)</label>
       <input id="num" inputmode="numeric" placeholder="923001234567" autocomplete="off">
-      <button id="go">GET PAIRING CODE</button>
+      <button class="cta" id="go">GET PAIRING CODE</button>
+      <p class="wait-note">Please wait ~30 seconds before generating a code again.</p>
       <div class="result" id="result"></div>
       <div class="divider">ALREADY PAIRED?</div>
       <button id="unpair" class="ghost">UNPAIR MY NUMBER</button>
       <p class="hint">Paired before and stuck on "already linked"? Unpair deletes your old session — then you can pair again fresh.</p>
-      <p class="foot">⚡ POWERED BY BERLIN_MD ⚡</p>
+    </div>
+
+    <div class="sidecol">
+      <div class="imgcard">
+        <img src="/api/img.jpg" alt="BERLIN_MD" onerror="this.style.display='none'">
+        <div class="shade"></div>
+        <div class="cap">
+          <div class="name">BERLIN<span>_MD</span></div>
+          <div class="tag">The public WhatsApp bot — one plan, every country, no charge.</div>
+        </div>
+      </div>
+      <div class="statuscard">
+        <h3>LIVE STATUS</h3>
+        <div class="srow"><span class="k">Bot status</span><span class="v"><span class="dot" id="dotCard"></span><span id="stText">Checking…</span></span></div>
+        <div class="srow"><span class="k">Response speed</span><span class="v" id="stMs">—</span></div>
+        <div class="srow"><span class="k">Bot</span><span class="v" id="stBot">BERLIN_MD</span></div>
+        <div class="srow"><span class="k">Last checked</span><span class="v" id="stTime">—</span></div>
+        <p class="note">Read live from the bot itself and refreshed every 15 seconds.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n">1K<em>+</em></div><div class="t">COMMANDS</div></div>
+        <div class="stat"><div class="n">24<em>/</em>7</div><div class="t">ONLINE</div></div>
+        <div class="stat"><div class="n">100<em>%</em></div><div class="t">FREE</div></div>
+      </div>
     </div>
   </div>
+
+  <!-- ═══ SPOTLIGHT · Berlin originals ═══ -->
+  <section>
+    <p class="eyebrow">ONLY IN BERLIN_MD</p>
+    <h2 class="sec">The Spotlight</h2>
+    <p class="sec-sub">Two things this bot does that you will not find on the usual pair pages — because they live inside BERLIN_MD itself.</p>
+    <div class="spots">
+      <div class="spot">
+        <span class="tag2">SPOTLIGHT 01</span>
+        <h3>🖼 .wal — Your Group, Your Theme</h3>
+        <p>Send <b>.wal</b> with a colour name in any group and BERLIN_MD repaints the whole group's chat theme for everyone — walls, bubbles and all. Pick a colour, a bubble scheme, an animated wall, or reset it back.</p>
+        <div class="cmdline">.wal pink</div>
+        <div class="cmdline">.wal bubble royal-blue</div>
+        <div class="cmdline">.wal reset</div>
+      </div>
+      <div class="spot">
+        <span class="tag2">SPOTLIGHT 02</span>
+        <h3>🎰 Coins, Casino &amp; Werewolf Nights</h3>
+        <p>A full economy runs inside the bot: earn coins daily, keep them in the bank, bet them in the casino — then spend the night hunting the werewolf with your group in a full day–night game with secret roles.</p>
+        <div class="cmdline">.daily → .balance → .casino</div>
+        <div class="cmdline">.ww — start a Werewolf game</div>
+        <div class="cmdline">.anon start — anonymous chat</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ THE ARSENAL · features rail ═══ -->
+  <section>
+    <p class="eyebrow">WHAT IT CARRIES</p>
+    <h2 class="sec">The Arsenal</h2>
+    <p class="sec-sub">Swipe through the heavy tools. Every card is a real BERLIN_MD feature — pair once and they are all yours.</p>
+    <div class="rail">
+      <div class="fcard"><div class="ic">👁️</div><h3>View-Once Unlock</h3><p>Someone sent a view-once photo or video? Reply to it and BERLIN_MD saves it for you like a normal media file.</p><span class="ex">.vv · .vv2</span></div>
+      <div class="fcard"><div class="ic">🤖</div><h3>AI Chat &amp; Coding</h3><p>Chat with the built-in AI in your own language, or throw it a coding problem and get working code back.</p><span class="ex">.bot · .code</span></div>
+      <div class="fcard"><div class="ic">🎵</div><h3>Songs &amp; Videos</h3><p>Download songs and videos from YouTube and social apps straight into your chat — audio or full video.</p><span class="ex">.play · .video · .yta</span></div>
+      <div class="fcard"><div class="ic">🖼️</div><h3>Group Wallpaper</h3><p>Change the whole group's chat theme with one command — colours, bubble styles and animated walls.</p><span class="ex">.wal</span></div>
+      <div class="fcard"><div class="ic">🎲</div><h3>Economy &amp; Games</h3><p>Daily coins, a bank, casino bets, adventures, leaderboards — plus Werewolf and anonymous chat.</p><span class="ex">.daily · .casino · .ww</span></div>
+      <div class="fcard"><div class="ic">💬</div><h3>Auto-Reply &amp; Anti-Call</h3><p>A business-style auto-reply answers while you are away, and spam calls to your number get rejected on their own.</p><span class="ex">.autoreply · .rejectcalls</span></div>
+      <div class="fcard"><div class="ic">🛡️</div><h3>Group Protection</h3><p>Anti-link, anti-spam, anti-tag guards with welcome and goodbye messages keep your groups clean.</p><span class="ex">.antilink · .antispam · .welcome</span></div>
+    </div>
+  </section>
+
+  <!-- ═══ HOW IT WORKS ═══ -->
+  <section>
+    <p class="eyebrow">THREE MOVES</p>
+    <h2 class="sec">How the Plan Works</h2>
+    <div class="steps3">
+      <div class="step3"><div class="num">1</div><h3>Enter your number</h3><p>Type your WhatsApp number with its country code (for example 92 for Pakistan) — digits only, no + sign, no spaces.</p></div>
+      <div class="step3"><div class="num">2</div><h3>Get the pairing code</h3><p>Tap GET PAIRING CODE above and wait a few seconds. Your 8-character code appears right on this page.</p></div>
+      <div class="step3"><div class="num">3</div><h3>Link it in WhatsApp</h3><p>Open WhatsApp → Settings → Linked Devices → Link a Device → "Link with phone number instead", type the code — then send <b>.menu</b> to the bot.</p></div>
+    </div>
+  </section>
+
+  <!-- ═══ COMMAND VAULT ═══ -->
+  <section>
+    <p class="eyebrow">THE FULL LIST</p>
+    <h2 class="sec">Command Vault</h2>
+    <p class="sec-sub">BERLIN_MD's real commands, grouped by trade. Tap any command to copy it, then paste it in WhatsApp. Send <b>.menu</b> in the bot for the complete on-phone list.</p>
+    <div id="vault"></div>
+  </section>
+
+  <!-- ═══ FAQ ═══ -->
+  <section>
+    <p class="eyebrow">BEFORE YOU ASK</p>
+    <h2 class="sec">Questions from the Crew</h2>
+    <details class="faq"><summary>What is BERLIN_MD?<span class="arr">▸</span></summary><div class="a">BERLIN_MD is a public WhatsApp multi-device bot with 1000+ commands — AI chat, downloaders, games, group tools and more. Anyone, from any country, can pair their number on this page and use it. It stays online 24/7, even while your phone is off.</div></details>
+    <details class="faq"><summary>How do I pair my number?<span class="arr">▸</span></summary><div class="a">Enter your WhatsApp number with country code in the pair box at the top of this page and tap GET PAIRING CODE. Then open WhatsApp → Settings → Linked Devices → Link a Device → "Link with phone number instead" and type the code shown here. When it links, send .menu to the bot.</div></details>
+    <details class="faq"><summary>My code is not coming — what do I do?<span class="arr">▸</span></summary><div class="a">Check the number first: it must start with your country code and contain digits only — no + sign and no spaces. Generating can take up to a minute, and you should wait ~30 seconds before asking again. If the page says a code was just requested, wait a few minutes and retry.</div></details>
+    <details class="faq"><summary>It says my number is already linked.<span class="arr">▸</span></summary><div class="a">That means your number already has a BERLIN_MD session — just send .menu on WhatsApp and start using it. If that session is stuck and you want a fresh start, tap UNPAIR MY NUMBER on this page first, then pair again.</div></details>
+    <details class="faq"><summary>Is BERLIN_MD really free?<span class="arr">▸</span></summary><div class="a">Yes — completely free, for everyone. No payment, no subscription. Pair your number and every command is open to you.</div></details>
+  </section>
+
+  <!-- ═══ OWNER ═══ -->
+  <section>
+    <div class="owner">
+      <div class="who">RUN BY</div>
+      <div class="nm">BERLIN<span>_MD</span></div>
+      <div class="no">Owner · +92 301 0553750</div>
+      <br><a class="chat" href="https://wa.me/923010553750" target="_blank" rel="noopener">MESSAGE THE OWNER</a>
+    </div>
+  </section>
+
+  <footer>⚡ POWERED BY BERLIN_MD ⚡<br>Pair once — the bot stays online even when your phone is off.</footer>
+</div>
+
+<audio id="bgm" loop preload="auto" src="/audio/theme.mp3"></audio>
+<button id="musicBtn" aria-label="Play background music"><span class="lbl">MUSIC</span><svg class="note" viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.83V5.2c0-.4.26-.76.64-.9l10-3.1A1 1 0 0 1 19 2.16v11.34a3 3 0 1 1-2-2.83V6.34L9 8.82v9.68z"/></svg><span class="bars"><i></i><i></i><i></i></span></button>
+<div id="toast"></div>
+
 <script>
+  /* ── pairing (same working flow, restyled page) ── */
   const go = document.getElementById('go');
   const box = document.getElementById('result');
   const numEl = document.getElementById('num');
@@ -64,7 +306,7 @@
     const number = numEl.value.replace(/\D/g, '');
     if (number.length < 10 || number.length > 15) { show('<p class="err">Please enter a valid number with country code.</p>'); return; }
     go.disabled = true; go.textContent = 'GENERATING CODE…';
-    show('<p class="sub">Contacting WhatsApp — this can take up to a minute…</p>');
+    show('<p class="sub2">Contacting WhatsApp — this can take up to a minute…</p>');
     try {
       const r = await (await fetch('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number }) })).json();
       if (r.ok && r.code) {
@@ -107,6 +349,97 @@
       show('<p class="err">Network problem — please try again.</p>');
     }
     unpairBtn.disabled = false; unpairBtn.textContent = 'UNPAIR MY NUMBER';
+  });
+
+  /* ── live status (real /health, every 15s) ── */
+  const dotTop = document.getElementById('dotTop'), dotCard = document.getElementById('dotCard');
+  const pillText = document.getElementById('pillText'), pillMs = document.getElementById('pillMs');
+  const stText = document.getElementById('stText'), stMs = document.getElementById('stMs');
+  const stBot = document.getElementById('stBot'), stTime = document.getElementById('stTime');
+  async function checkHealth() {
+    const t0 = performance.now();
+    try {
+      const r = await fetch('/api/health', { cache: 'no-store' });
+      const d = await r.json();
+      const ms = Math.max(1, Math.round(performance.now() - t0));
+      if (d && d.ok) {
+        dotTop.className = 'dot on'; dotCard.className = 'dot on';
+        pillText.textContent = 'Online'; pillMs.textContent = ms + ' ms';
+        stText.textContent = 'Online'; stMs.textContent = ms + ' ms';
+        if (d.bot) stBot.textContent = d.bot;
+      } else { throw new Error('bad'); }
+    } catch {
+      dotTop.className = 'dot off'; dotCard.className = 'dot off';
+      pillText.textContent = 'Offline'; pillMs.textContent = '';
+      stText.textContent = 'Offline'; stMs.textContent = '—';
+    }
+    stTime.textContent = new Date().toLocaleTimeString();
+  }
+  checkHealth();
+  setInterval(checkHealth, 15000);
+
+  /* ── command vault (BERLIN_MD's real commands) ── */
+  const VAULT = [
+    ['🤖 AI & Chat', ['bot','code','berlin','berlinai','claude','deepseek','gemini','gpt','grok','kimi','imagen','berlinimage','imagine','photo','scholar','ocr'], 0],
+    ['⬇️ Downloaders', ['play','video','yta','ytv','ytdl','tiktok','ig','fb','twitter','threads','pinterest','spotify','movie','series','apk','gdrive','mfdl','gitdl','pdl','dl','download','berlinvideo','igstory'], 10],
+    ['👥 Group Tools', ['tagall','hidetag','kick','promote','demote','antilink','antispam','antibot','antisticker','antidemote','antipromote','welcome','goodbye','mute','unmute','warn','poll','vote','afk','link','admins','setgname','setgpp','wal'], 16],
+    ['🎉 Fun & Games', ['8ball','ship','rate','compliment','insult','flirt','truth','dare','rps','guess','hangman','tictactoe','hug','kiss','pat','cry','poke','wink','joke','meme','fact','advice','dice','coin'], 3],
+    ['🎰 Economy & Werewolf', ['daily','balance','bank','casino','coinflip','adventure','leaderboard','ww','wwpc','anon','next','currency'], 0],
+    ['🎨 Stickers & Media', ['sticker','attp','take','stickercrop','circle','blur','greyscale','pixelate','toimg','tomp3','tovid','exifwipe','fancy','textmaker','bassboost','8d','echo','reverb','nightcore','chipmunk','slowed','fx','remini','enhance'], 20],
+    ['🧰 Tools & Search', ['calc','translate','weather','wikipedia','define','qr','shorten','time','age','bmi','password','base64','morse','tempmail','lyrics','news','stalk','whois','crypto','anime','prayertimes','quran','speedtest','ping'], 24],
+    ['👑 Owner & Bot', ['owner','ownerlist','mode','prefix','settings','setvar','getvar','ban','unban','restart','update','block','unblock','addsession','delsession','reactall','autoreply','rejectcalls','setpp','setstatus','presence','schedule','pair','unpair'], 13],
+  ];
+  const vault = document.getElementById('vault');
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(text) {
+    toast.textContent = text; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1600);
+  }
+  VAULT.forEach(([name, cmds, more], i) => {
+    const d = document.createElement('details');
+    d.className = 'cat';
+    if (i === 0) d.open = true;
+    const total = cmds.length + (more || 0);
+    let html = '<summary>' + name + '<span><span class="cnt">' + total + ' COMMANDS</span> <span class="arr">▸</span></span></summary><div class="chips">';
+    for (const c of cmds) html += '<button class="chip" data-cmd=".' + c + '">.' + c + '</button>';
+    html += '</div>';
+    if (more) html += '<p class="more">+ ' + more + ' more in this category — send .menu in WhatsApp for all of them.</p>';
+    d.innerHTML = html;
+    vault.appendChild(d);
+  });
+  vault.addEventListener('click', async (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const cmd = chip.dataset.cmd;
+    try { await navigator.clipboard.writeText(cmd); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = cmd; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {}
+      ta.remove();
+    }
+    showToast('Copied ' + cmd);
+  });
+
+  /* ── background music: starts on first tap/click (browsers block audible autoplay) ── */
+  const bgm = document.getElementById('bgm');
+  const musicBtn = document.getElementById('musicBtn');
+  let musicOn = false;
+  function reflectMusic() {
+    musicBtn.classList.toggle('on', musicOn);
+    musicBtn.setAttribute('aria-label', musicOn ? 'Pause background music' : 'Play background music');
+  }
+  async function startMusic() {
+    try { await bgm.play(); musicOn = true; window.removeEventListener('pointerdown', firstTouch); }
+    catch { musicOn = false; }
+    reflectMusic();
+  }
+  function firstTouch(e) { if (!e.target.closest('#musicBtn')) startMusic(); }
+  window.addEventListener('pointerdown', firstTouch);
+  musicBtn.addEventListener('click', () => {
+    if (musicOn) { bgm.pause(); musicOn = false; reflectMusic(); }
+    else startMusic();
   });
 </script>
 </body>
