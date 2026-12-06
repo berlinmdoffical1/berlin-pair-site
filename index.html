@@ -293,12 +293,25 @@
   const box = document.getElementById('result');
   const numEl = document.getElementById('num');
   function show(html) { box.style.display = 'block'; box.innerHTML = html; }
+  let shownCode = '';
   async function pollStatus(number) {
     for (let i = 0; i < 40; i++) {
       await new Promise(r => setTimeout(r, 5000));
       try {
         const s = await (await fetch('/api/status?number=' + encodeURIComponent(number))).json();
         if (s.linked) { show('<p class="ok">✅ Linked! Now send .menu on your WhatsApp.</p>'); return; }
+        if (s.pending) {
+          if (s.code && s.code !== shownCode) {
+            shownCode = s.code;
+            const codeEl = document.getElementById('codeBox');
+            if (codeEl) codeEl.textContent = s.code;
+            const noteEl = document.getElementById('codeNote');
+            if (noteEl) noteEl.style.display = 'block';
+          }
+        } else if ('pending' in s) {
+          show('<p class="err">This pairing attempt has ended without linking. Tap GET PAIRING CODE above to get a new code.</p>');
+          return;
+        }
       } catch {}
     }
   }
@@ -310,7 +323,8 @@
     try {
       const r = await (await fetch('/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number }) })).json();
       if (r.ok && r.code) {
-        show('<div class="code">' + r.code + '</div><div class="steps">On your WhatsApp:<br>1. Open <b>Settings → Linked Devices</b><br>2. Tap <b>Link a Device</b><br>3. Tap <b>Link with phone number instead</b><br>4. Enter the code above — do it now, it expires soon.<br>Waiting for you to link…</div>');
+        shownCode = r.code;
+        show('<div class="code" id="codeBox">' + r.code + '</div><p class="sub2" id="codeNote" style="display:none"><b>Code refreshed</b> — the old code has expired, please enter this new code.</p><div class="steps">On your WhatsApp:<br>1. Open <b>Settings → Linked Devices</b><br>2. Tap <b>Link a Device</b><br>3. Tap <b>Link with phone number instead</b><br>4. Enter the code above — do it now, it expires soon.<br>Waiting for you to link…</div>');
         pollStatus(number);
       } else if (r.error === 'ALREADY_LINKED') {
         show('<p class="ok">✅ This number is already linked. Send .menu on WhatsApp.<br>Want to pair again? Tap UNPAIR MY NUMBER below first.</p>');
