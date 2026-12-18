@@ -1,1 +1,1 @@
-{"functions":{"api/pair.js":{"maxDuration":60},"api/session-connect.js":{"maxDuration":90}},"rewrites":[{"destination":"/api/img","source":"/api/img.jpg"}]}
+{"functions":{"api/pair.js":{"maxDuration":60}},"rewrites":[{"destination":"/api/img","source":"/api/img.jpg"}]}
